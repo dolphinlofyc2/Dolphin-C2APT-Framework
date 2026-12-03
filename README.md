@@ -1,6 +1,10 @@
 # Dolphin C2APT Framework
 
 <p align="center">
+  <img src="assets/dolphin-logo.png" alt="Logo Dolphin C2APT Framework — golfinho com nós conectados" width="180">
+</p>
+
+<p align="center">
   <a href="https://www.npmjs.com/package/@dolphin-lofy-framework/c2-apt-framework"><img src="https://img.shields.io/npm/v/%40dolphin-lofy-framework%2Fc2-apt-framework?logo=npm&logoColor=white" alt="Versão publicada no npm"></a>
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A522.12.0-339933?logo=node.js&logoColor=white" alt="Requer Node.js 22.12.0 ou superior">
   <img src="https://img.shields.io/badge/TypeScript-6.0.3-3178C6?logo=typescript&logoColor=white" alt="TypeScript">
