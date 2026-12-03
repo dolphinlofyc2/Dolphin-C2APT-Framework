@@ -1,0 +1,85 @@
+{
+  "name": "@dolphin-lofy-framework/c2-apt-framework",
+  "version": "1.1.1",
+  "description": "Framework TypeScript modular para criar bots oficiais e autorizados do Discord.",
+  "license": "MIT",
+  "author": "Dolphin Lofy",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "tests",
+    "scripts",
+    "packages/discordjs-v13-adapter/dist",
+    "packages/discordjs-v13-adapter/src",
+    "packages/discordjs-v13-adapter/test",
+    "packages/discordjs-v13-adapter/package.json",
+    "packages/discordjs-v13-adapter/package-lock.json",
+    "packages/discordjs-v13-adapter/tsconfig.json",
+    "packages/discordjs-v13-adapter/README.md",
+    "packages/discordjs-v13-adapter/LICENSE",
+    ".github",
+    "eslint.config.js",
+    "tsconfig.json",
+    "vitest.config.ts",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    "CODE_OF_CONDUCT.md",
+    "PHASE-1-REPORT.md",
+    "README.md",
+    "LICENSE",
+    "CONTRIBUTING.md",
+    "DEPENDENCIES.md",
+    "CHANGELOG.md",
+    "IMPLEMENTATION_PLAN.md",
+    "RELEASE_AND_DOWNLOAD.md",
+    "SECURITY.md",
+    "docs"
+  ],
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "^22.20.7",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "10.16.0",
+    "tsup": "8.5.0",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "discord.js": "14.27.0"
+  },
+  "scripts": {
+    "build": "tsup src/index.ts --format esm,cjs --dts --clean --out-dir dist",
+    "dev": "tsx watch src/index.ts",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "audit": "pnpm audit --audit-level high",
+    "clean": "node -e \"import('node:fs').then(fs => fs.rmSync('dist', { recursive: true, force: true }))\"",
+    "docs": "node scripts/check-docs.mjs",
+    "release:prepare": "node scripts/release/prepare.mjs",
+    "release:publish:first": "node scripts/release/publish-first.mjs",
+    "github:connect": "node scripts/github/configure-remote.mjs"
+  }
+}

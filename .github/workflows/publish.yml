@@ -1,0 +1,100 @@
+name: Manual release preparation and publishing
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versão exata já definida em package.json, por exemplo 1.1.1'
+        required: true
+        type: string
+      create_github_draft:
+        description: 'Criar uma GitHub Release como draft e anexar os artefatos'
+        required: true
+        default: false
+        type: boolean
+      publish_to_npm:
+        description: 'Publicar o pacote npm publicamente (irreversível para esta versão)'
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Validate and prepare release files
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: pnpm run release:prepare -- --version "$RELEASE_VERSION"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-v${{ inputs.version }}
+          path: release/v${{ inputs.version }}
+          if-no-files-found: error
+          retention-days: 14
+
+  github-draft:
+    needs: prepare
+    if: ${{ inputs.create_github_draft }}
+    runs-on: ubuntu-latest
+    environment: github-release
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-v${{ inputs.version }}
+          path: release/v${{ inputs.version }}
+      - name: Create draft release with separate download assets
+        run: |
+          tag="v${RELEASE_VERSION}"
+          gh release create "$tag" \
+            --draft \
+            --title "$tag" \
+            --notes-file CHANGELOG.md \
+            --target "$GITHUB_SHA" \
+            release/v"$RELEASE_VERSION"/npm/*.tgz \
+            release/v"$RELEASE_VERSION"/github/*.tar.gz \
+            release/v"$RELEASE_VERSION"/github/*.zip \
+            release/v"$RELEASE_VERSION"/manifest.json
+
+  npm-publish:
+    needs: prepare
+    if: ${{ inputs.publish_to_npm }}
+    runs-on: ubuntu-latest
+    environment: npm-publish
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      RELEASE_VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org/
+          scope: '@dolphin-lofy-framework'
+          package-manager-cache: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-v${{ inputs.version }}
+          path: release/v${{ inputs.version }}
+      - name: Publish public npm package using OIDC trusted publishing
+        run: npm publish release/v"$RELEASE_VERSION"/npm/*.tgz --access public

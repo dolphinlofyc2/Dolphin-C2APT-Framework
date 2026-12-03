@@ -1,0 +1,20 @@
+{
+  "name": "@dolphin-lofy/discordjs-v13-adapter",
+  "version": "1.1.0",
+  "description": "Adapter legado isolado para discord.js v13 do Dolphin C2APT Framework",
+  "author": "Dolphin Lofy",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22.12.0" },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "files": ["dist", "README.md", "LICENSE"],
+  "scripts": {
+    "test": "node --test",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": { "discord.js": "13.16.0" },
+  "devDependencies": { "@types/node": "22.20.7", "typescript": "6.0.3" }
+}
